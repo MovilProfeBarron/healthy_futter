@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'pantallas/plato_saludable_screen.dart';
 import 'pantallas/educacion_ods_screen.dart';
 import 'pantallas/mercados_locales_screen.dart';
+import 'pantallas/semaforo_screen.dart';
 
 void main() => runApp(const NutryHealthy());
 
@@ -35,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<Widget> _pantallas = [
     const PlatoSaludableScreen(),
     const EducacionODSScreen(),
+    const SemaforoScreen(),
     const MercadosLocalesScreen(),
   ];
 
@@ -51,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onDestinationSelected: (val) => setState(() => _index = val),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.restaurant), label: "Mi Plato"),
+          NavigationDestination(icon: Icon(Icons.traffic), label: "Semáforo"),
           NavigationDestination(icon: Icon(Icons.school), label: "Aprender"),
           NavigationDestination(icon: Icon(Icons.location_on), label: "Mercados"),
         ],
