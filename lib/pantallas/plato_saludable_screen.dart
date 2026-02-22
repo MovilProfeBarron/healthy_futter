@@ -1,27 +1,80 @@
 import 'package:flutter/material.dart';
+import '../widgets/semaforo_card.dart';
+import '../servicios/api_service.dart'; // Importamos el servicio
 
-/// Pantalla "Mi Plato Saludable (OMS)" que muestra una guía visual para una 
-/// dieta equilibrada según la Organización Mundial de la Salud (OMS). 
-/// Esta pantalla es un widget sin estado (StatelessWidget) que presenta 
-/// un ícono representativo, un título y una descripción de cómo debería
-/// ser un plato saludable, con una proporción recomendada de vegetales, 
-/// proteínas y granos. El diseño es simple y centrado para facilitar 
-/// la comprensión del mensaje.
-class PlatoSaludableScreen extends StatelessWidget {
+class PlatoSaludableScreen extends StatefulWidget {
   const PlatoSaludableScreen({super.key});
 
   @override
+  State<PlatoSaludableScreen> createState() => _PlatoSaludableScreenState();
+}
+
+class _PlatoSaludableScreenState extends State<PlatoSaludableScreen> {
+  List<Map<String, dynamic>> _resultados = [];
+  bool _cargando = false;
+
+  void _ejecutarBusqueda(String query) async {
+    if (query.length < 3) return; // Evitar peticiones cortas
+
+    setState(() => _cargando = true);
+    
+    final datos = await ApiService.buscarAlimentos(query);
+    
+    setState(() {
+      _resultados = datos;
+      _cargando = false;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const Center(
+    return SingleChildScrollView(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.restaurant, size: 100, color: Colors.green),
-          SizedBox(height: 20),
-          Text("Mi Plato Saludable (OMS)", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          // Sección de Guía Visual (Mantenemos la tarjeta informativa anterior)
+          const Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Card(
+              color: Color(0xFFE8F5E9),
+              child: ListTile(
+                title: Text("Buscador Nutricional Real", style: TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: Text("Datos obtenidos de Open Food Facts"),
+                trailing: Icon(Icons.cloud_sync, color: Colors.green),
+              ),
+            ),
+          ),
+
+          // Buscador
           Padding(
-            padding: EdgeInsets.all(20.0),
-            child: Text("50% Vegetales, 25% Proteínas, 25% Granos", textAlign: TextAlign.center),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: SearchBar(
+              hintText: "Ej: Galletas, Cereales, Leche...",
+              onSubmitted: _ejecutarBusqueda, // Busca al presionar 'Enter'
+              leading: const Icon(Icons.search),
+            ),
+          ),
+
+          if (_cargando)
+            const Padding(
+              padding: EdgeInsets.all(20.0),
+              child: CircularProgressIndicator(),
+            ),
+
+          const SizedBox(height: 10),
+
+          // Lista de resultados de la API
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _resultados.length,
+            itemBuilder: (context, index) {
+              final item = _resultados[index];
+              return SemaforoCard(
+                nombre: item['nombre'],
+                azucar: item['azucar'],
+                sodio: item['sodio'],
+              );
+            },
           ),
         ],
       ),
